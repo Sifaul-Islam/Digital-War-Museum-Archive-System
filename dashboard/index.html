@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Liberation War Museum – Virtual Archive & Tour</title>
+  <meta name="description" content="Explore the Liberation War Museum of Bangladesh: virtual tour, archives, timeline, donor wall, feedback, and visitor tools." />
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+      <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+  <!-- Leaflet (Map & Routes) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <!-- Pannellum (360° viewer) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+:root {
+  --bg: #f9f9f9;            /* Light background */
+  --card-bg: #ffffff;       /* Card background */
+  --muted: #6b7280;         /* Subtle gray for secondary text */
+  --text: #111111;          /* Main text */
+  --brand-red: #dc2626;     /* Professional red */
+  --brand-green: #005c22;   /* Soft professional green */
+  --line: #e5e7eb;          /* Borders */
+  --radius: 12px;
+  --shadow: 0 6px 20px rgba(151, 151, 151, 0.1);
+  --sidebar-bg: #ffffff;    /* Sidebar background */
+  --sidebar-accent: #00521e; /* Soft green accent for sidebar */
+  --button-bg: #021670;     /* Default black button */
+  --button-text: #ffffff;   /* Text on black button */
+}
+
+/* Global styles */
+* { box-sizing: border-box; }
+html, body { 
+  margin: 0; 
+  height: 100%; 
+  font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif; 
+  background: var(--bg); 
+  color: var(--text); 
+}
+a { color: var(--brand-green); text-decoration: none; }
+a:hover { opacity: 0.8; }
+
+/* Layout */
+.shell { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+.sidebar { 
+  position: sticky; top: 0; height: 100vh; padding: 24px; border-right: 1px solid var(--line);
+  background: var(--sidebar-bg);
+}
+.brand { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; }
+.brand .logo { 
+  width: 44px; height: 44px; border-radius: 12px; 
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; 
+}
+.brand h1 { font-size: 18px; letter-spacing: 0.4px; margin: 0; color: var(--text); }
+.sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+nav { display: grid; gap: 6px; margin-top: 10px; }
+nav button { 
+  all: unset; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; cursor: pointer;
+  color: var(--text); border: 1px solid transparent; background: #f0f5f2;
+}
+nav button i { width: 18px; text-align: center; opacity: 0.9; }
+nav button:hover { 
+  background: var(--sidebar-accent); color: #fff; border-color: var(--sidebar-accent); 
+}
+nav button.active { 
+  background: var(--sidebar-accent); color: #fff; border-color: var(--sidebar-accent); 
+}
+
+/* Main content */
+.content { padding: 28px; }
+.header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.searchbar { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); padding: 10px 12px; border-radius: 14px; min-width: 260px; }
+.searchbar input { all: unset; color: var(--text); font-size: 14px; width: 220px; }
+
+.chip { border: 1px solid var(--line); background: #f0f5f2; border-radius: 999px; padding: 7px 12px; color: var(--text); font-size: 12px; }
+
+/* Grid and Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 16px; }
+.card { background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card h3 { margin: 0 0 6px 0; }
+.card .pad { padding: 16px; }
+.card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+
+/* Hero Panels */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; margin-bottom: 20px; }
+.hero .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow); overflow: hidden; }
+.hero .panel .pad { padding: 18px; }
+
+/* Buttons */
+.btn { all: unset; display: inline-flex; gap: 8px; align-items: center; padding: 10px 14px; border-radius: 12px; cursor: pointer; text-align: center; }
+.btn.primary { background: var(--brand-red); color: #fff; border: 1px solid #b91c1c; }
+.btn.success { background: var(--brand-green); color: #fff; border: 1px solid #14532d; }
+.btn.ghost { background: var(--button-bg); color: var(--button-text); border: 1px solid #333; }
+
+/* Sections */
+.section { display: none; }
+.section.active { display: block; }
+
+/* Split layouts */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.muted { color: var(--muted); }
+
+/* Lists */
+.list { display: grid; gap: 8px; }
+.list .row { display: flex; justify-content: space-between; border: 1px solid var(--line); background: #f0f5f2; border-radius: 12px; padding: 10px; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 18px; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg,var(--brand-red),var(--brand-green)); }
+.timeline .t-event { position: relative; margin: 12px 0; padding-left: 10px; }
+.timeline .t-event::before { content: ""; position: absolute; left: -4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-red); box-shadow: 0 0 0 3px rgba(220,38,38,.25); }
+
+/* Forms */
+form label { display: block; font-size: 12px; color: var(--text); margin: 8px 0 6px; }
+form input, form select, form textarea { width: 100%; background: #fff; border: 1px solid var(--line); color: var(--text); padding: 10px; border-radius: 10px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .hero { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+}
+</style>
+
+
+
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <img class="logo" src="./Screenshot 2025-09-01 160557.png" alt="">
+        <h1>Liberation War Museum</h1>
+        <div class="sub">Virtual Archive • Bangladesh</div>
+      </div>
+    </div>
+
+    <nav id="nav">
+      <button data-section="home" class="active"><i class="fa-solid fa-compass"></i> Home</button>
+      <button data-section="galleries"><i class="fa-solid fa-landmark"></i> Galleries</button>
+      <button data-section="exhibits"><i class="fa-solid fa-layer-group"></i> Exhibits & Archive</button>
+      <button data-section="timeline"><i class="fa-solid fa-timeline"></i> Liberation Timeline</button>
+      <button data-section="tour"><i class="fa-solid fa-vr-cardboard"></i> 360° Virtual Tour</button>
+      <button data-section="map"><i class="fa-solid fa-map-location-dot"></i> Map, Routes & Audio</button>
+      <button data-section="donors"><i class="fa-solid fa-hand-holding-heart"></i> Donor Recognition</button>
+      <button data-section="feedback"><i class="fa-solid fa-message"></i> Feedback</button>
+      <button data-section="account"><i class="fa-solid fa-user"></i> Account</button>
+      <button data-section="admin"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+    </nav>
+
+    <div class="sub" style="margin-top:18px">Tip: Scan QR codes beside artifacts in the museum to jump to details here.</div>
+  </aside>
+
+  <main class="content">
+    <div class="header">
+      <div class="searchbar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="globalSearch" placeholder="Search artifacts by name, year, or type…"/>
+      </div>
+      <div class="chip" id="welcomeChip">Welcome, Guest</div>
+    </div>
+
+    <!-- HOME -->
+    <section class="section active" id="home">
+      <div class="hero">
+        <div class="panel">
+          <div class="pad">
+            <h2 style="margin:0 0 8px">Experience History — Anywhere</h2>
+            <p class="muted">Explore the galleries, browse the digitized archive, walk through 360° spaces, and follow curated routes inside the museum. This modern interface honors the past while guiding today’s visitors.</p>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button class="btn primary" onclick="go('tour')"><i class="fa-solid fa-vr-cardboard"></i> Start Virtual Tour</button>
+              <button class="btn" onclick="go('exhibits')"><i class="fa-solid fa-layer-group"></i> Browse Archive</button>
+              <button class="btn success" onclick="go('account')"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="pano" style="height:320px"></div>
+        </div>
+      </div>
+
+      <div class="grid" id="homeHighlights"></div>
+    </section>
+
+    <!-- GALLERIES -->
+    <section class="section" id="galleries">
+      <h2>Galleries</h2>
+      <p class="muted">Navigate across different galleries. Tap a gallery to see highlighted artifacts and enter its 360° view.</p>
+      <div class="grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- EXHIBITS / ARCHIVE -->
+    <section class="section" id="exhibits">
+      <div class="split">
+        <div>
+          <h2>Exhibit Archive</h2>
+          <div style="display:flex;gap:8px;margin:10px 0 16px">
+            <select id="filterType"><option value="">All Types</option></select>
+            <select id="filterYear"><option value="">All Years</option></select>
+            <select id="filterGallery"><option value="">All Galleries</option></select>
+            <button class="btn ghost" id="clearFilters"><i class="fa-solid fa-eraser"></i> Clear</button>
+          </div>
+          <div class="grid" id="artifactGrid"></div>
+        </div>
+        <div>
+          <h2>Artifact Detail</h2>
+          <div class="card" id="artifactDetail">
+            <div class="pad">
+              <p class="muted">Select an artifact to view images, 3D model, description, and QR code. Use the speaker to hear the audio guide.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="section" id="timeline">
+      <h2>Liberation War Timeline</h2>
+      <p class="muted">Key moments leading to Bangladesh’s independence in 1971.</p>
+      <div class="timeline" id="timelineWrap"></div>
+    </section>
+
+    <!-- 360 TOUR -->
+    <section class="section" id="tour">
+      <h2>Virtual Guided Tour</h2>
+      <p class="muted">Use the 360° viewer to look around. Click hotspots in supported scenes to jump between spaces.</p>
+      <div id="tourPano" style="height:450px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" onclick="loadTourScene('lobby')"><i class="fa-solid fa-door-open"></i> Lobby</button>
+        <button class="btn" onclick="loadTourScene('galleryA')"><i class="fa-solid fa-image"></i> Gallery A</button>
+        <button class="btn" onclick="loadTourScene('memorial')"><i class="fa-solid fa-monument"></i> Memorial Courtyard</button>
+        <button class="btn ghost" onclick="fullscreenPano()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+      </div>
+    </section>
+
+    <!-- MAP & ROUTES -->
+    <section class="section" id="map">
+      <h2>On-Site Guide: Map, Routes & Audio</h2>
+      <div class="split">
+        <div>
+          <div id="mapView" style="height:420px;border:1px solid var(--line);border-radius:var(--radius)"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn" onclick="plotRoute('short')"><i class="fa-solid fa-route"></i> Suggested Short Route</button>
+            <button class="btn" onclick="plotRoute('full')"><i class="fa-solid fa-shoe-prints"></i> Full Highlights Route</button>
+            <button class="btn ghost" onclick="clearRoute()"><i class="fa-solid fa-xmark"></i> Clear Route</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="pad">
+              <h3>Audio Guide</h3>
+              <p class="muted">Select an artifact and hit Play. Uses on-device speech (no internet).</p>
+              <select id="audioSelect"></select>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn success" onclick="speakSelected()"><i class="fa-solid fa-play"></i> Play</button>
+                <button class="btn ghost" onclick="stopSpeak()"><i class="fa-solid fa-stop"></i> Stop</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="pad">
+              <h3>Scan at the Museum</h3>
+              <p class="muted">Each artifact label features a QR code linking here. You can also generate a code from the detail panel.</p>
+              <div id="mapQR" style="display:flex;gap:10px;align-items:center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DONORS -->
+    <section class="section" id="donors">
+      <h2>Donor Recognition Wall</h2>
+      <p class="muted">We honor those whose generosity sustains preservation and education.</p>
+      <div class="grid" id="donorGrid"></div>
+    </section>
+
+    <!-- FEEDBACK / SUPPORT -->
+    <section class="section" id="feedback">
+      <div class="split">
+        <div>
+          <h2>Visitor Feedback</h2>
+          <form id="feedbackForm">
+            <label>Name</label><input required id="fbName" placeholder="Your name"/>
+            <label>Email</label><input required type="email" id="fbEmail" placeholder="you@example.com"/>
+            <label>Rating</label>
+            <select id="fbRating" required>
+              <option value="5">Excellent</option>
+              <option value="4">Good</option>
+              <option value="3">Average</option>
+              <option value="2">Poor</option>
+              <option value="1">Very Poor</option>
+            </select>
+            <label>Message</label><textarea id="fbMessage" rows="4" placeholder="Your thoughts help us improve…"></textarea>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn success" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit</button>
+              <button class="btn ghost" type="reset"><i class="fa-solid fa-rotate"></i> Reset</button>
+            </div>
+          </form>
+        </div>
+        <div>
+          <h2>Technical Support</h2>
+          <div class="card">
+            <div class="pad">
+              <p class="muted">Having trouble? Check the quick fixes below or send us a note.</p>
+              <ul class="list">
+                <li class="row"><span>360° view not loading</span><span class="muted">Allow “Load insecure content” or check connection.</span></li>
+                <li class="row"><span>Audio guide silent</span><span class="muted">Ensure your device isn’t muted; try a different voice.</span></li>
+                <li class="row"><span>QR not scanning</span><span class="muted">Increase screen brightness and hold phone steady.</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="pad">
+              <h3>Contact Us</h3>
+              <form id="supportForm">
+                <label>Subject</label><input id="supSubject" placeholder="Issue summary"/>
+                <label>Details</label><textarea id="supDetails" rows="4" placeholder="Describe the problem…"></textarea>
+                <div style="margin-top:12px;display:flex;gap:8px">
+                  <button class="btn" type="submit"><i class="fa-solid fa-envelope"></i> Send</button>
+                  <button class="btn ghost" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> Print This Page</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section class="section" id="account">
+      <h2>Account</h2>
+      <div class="split">
+        <div class="card">
+          <div class="pad">
+            <h3>Register</h3>
+            <form id="registerForm">
+              <label>Full Name</label><input id="regName" required placeholder="Your full name"/>
+              <label>Email</label><input id="regEmail" type="email" required placeholder="you@example.com"/>
+              <label>Password</label><input id="regPass" type="password" required placeholder="••••••••"/>
+              <button class="btn success" type="submit" style="margin-top:10px"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="pad">
+            <h3>Login</h3>
+            <form id="loginForm">
+              <label>Email</label><input id="loginEmail" type="email" required/>
+              <label>Password</label><input id="loginPass" type="password" required/>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+                <button class="btn ghost" type="button" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="pad">
+            <h3>Profile</h3>
+            <form id="profileForm">
+              <label>Name</label><input id="profName"/>
+              <label>Email</label><input id="profEmail" type="email" disabled/>
+              <button class="btn" type="submit" style="margin-top:10px"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="section" id="admin">
+      <h2>Admin Reports</h2>
+      <div class="grid">
+        <div class="card"><div class="pad">
+          <h3>System Stats</h3>
+          <div class="list">
+            <div class="row"><span>Total Users</span><span id="statUsers">0</span></div>
+            <div class="row"><span>Feedback Submissions</span><span id="statFeedback">0</span></div>
+            <div class="row"><span>Artifacts in Archive</span><span id="statArtifacts">0</span></div>
+          </div>
+        </div></div>
+        <div class="card"><div class="pad">
+          <h3>Data Export</h3>
+          <p class="muted">Download CSV/JSON snapshots for analysis and printing.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" onclick="downloadUsers('csv')"><i class="fa-solid fa-file-csv"></i> Users CSV</button>
+            <button class="btn" onclick="downloadUsers('json')"><i class="fa-solid fa-file-code"></i> Users JSON</button>
+            <button class="btn" onclick="downloadFeedback('csv')"><i class="fa-solid fa-file-csv"></i> Feedback CSV</button>
+            <button class="btn" onclick="downloadFeedback('json')"><i class="fa-solid fa-file-code"></i> Feedback JSON</button>
+            <button class="btn ghost" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Libraries -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+  // ----------------------------
+  // UTILITIES & STORAGE WRAPPERS
+  // ----------------------------
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+  const go = (id) => { $$('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.section===id)); $$('.section').forEach(s=>s.classList.toggle('active', s.id===id)); history.replaceState({}, '', `#${id}`); };
+
+  const store = {
+    get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def }catch{ return def } },
+    set(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
+  };
+
+  // ----------------------------
+  // DUMMY DATA
+  // ----------------------------
+  const galleries = [
+    { id:'galleryA', name:'Gallery A – Prelude (1947–1965)', cover:'https://upload.wikimedia.org/wikipedia/commons/7/78/Liberation_War_Museum_photo_1.jpg', pano:'https://pannellum.org//images/bma-1.jpg' },
+    { id:'galleryB', name:'Gallery B – Mass Movement (1966–1970)', cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUSEhMVFhUXGBcXFxcWGBYbGhYYGBgXGBUYFxcYHSghGBolHRgYIjEiJSkrLi4uFx8zODMtNygtLisBCgoKDg0OGhAQGC0lIB0tLS0tLS0tLS0tLS0tLS0vLS0rLS0tKy0rLy0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAMIBAwMBIgACEQEDEQH/xAAcAAEAAgMBAQEAAAAAAAAAAAAABAUBAwYCBwj/xABBEAABAwIDBAgDBQYGAgMAAAABAAIRAyEEEjEFQVFhBhMicYGRobEywdEjQlLh8BRicoKS8QcVQ1OisjPCY4Oz/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAECA//EACARAQEAAgIDAQEBAQAAAAAAAAABAhEhMQMSQVEioXH/2gAMAwEAAhEDEQA/APt6IiAiIgIiICIiAiIgIiICEohQEREBERAREQEREBERAREQEREBERAREQZREQYREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQZREQYREQEREBERARF5e8ASUB7wLlYp1A7QyqfaeJlzR3qH+2BpEug7v7oOnRUeH20A7K4yfXw4q3w+Ia8SD4b0G1ET9eyAiIgIiICIiAiIgIiICIiAiIgIiICIiDKIiDCIiAiIgIiw90CUGKjwLlV+IrklYxNaVHc5S0V+Lf9oOTfcj6Ks2o0/FaADM+inPM1X8g0e5WvFUmvEFSVVVSr5QXNO+SCJkDf4FWdDajbTI4HcbeY1UZ2CblyxIBtrI8QoFejFQsvBBImYDtddwsrtriuywm1jqTmB/Wqs6GMa8wDeDY+C4HZuI+ycQRAPxNg6GHHnHst+E2wfvDxH0Taev4+gIqDA7YJ3hw9la0cex2+DwKrKSPr7rK80zbxPuV6QEWN/gfksoCIiBKLRWBzs4AOn/iAt6AiIgIiICIiAiIgyiIg1srNOhBXtIRAREQFFxTlKULEgBSrESotL17qeK0Hv8ARZVV5jnebfFHkAvRctNB05jxc43/AIiPkvTwSCJgojIqeKrW4c1iTWPZBtTEgGNC86u7tO9TxSdC1sLpuPdBIZTAECABoBoOXJRcRh2gF2WbGw3m2nPshb2192h1i11h9cb9/cqqopuc1ucNtHxCQQbA2BmxB5XlX+Fqyxpm8CSoONxLQA0Nc8umGgaxxJsPFRm0aryescWD8LM1xzqGJ/lhFt26XCbQcy024HT8lb4fabHa9k89PNctSAaABYCwEytvWDirtl183HcfkvS5TD45zTIdpu1HOyuMNthhgP7J47vyVRZrG/w/XujXAiQZHJYPxDuPyQeKrTObcGuHicpHsVtWHix7isUzIB5BB6WAVimbefuss08x5GEGUREBForYbMfjeBwaQB5gT6r0ygAALmPxEu85KDY54GpA7yvHXt/E3zC9tYBoAO4LKAHBFrdh2G5Y0nuCyrwPaIigIsFyw54GqDJKh4moOPqttR4AgKFXr7gs2qjVTzHko7yQJt7La7fZRMcYY8/un2UFXhC7ILHSbHjfRbDVdz9FqADW77ACImYELX+2NktvPdr6IqQ7EgCSCN/wk+yrW4mtWkUyKLPxuEvP8LJhvefJTBUa4W0O/j5FGMIgNjn3HXfbcqhgNl0qUuaczz8VR7iXu7ydO4QFsrNE6ie8fRSGz3/ruWt/d7fRBrdTuD9F7LjP5fmoWLxTGENh7nHRrRJPHhG65UoNtpHI5bctVFSOE2vz571qOKGfI0OcREwDDQd5cfYSViqyd5sd3dv8FrYAHWsd9j4Koll94P69F7D+5Rn3kco0d7ytdOoGNcSSAJOhPM96CyoYlzDLXR+vVWeH2zLm5wLEyRwg7lzLMTUJIDC0bnVD7NbPrCk0Q8Alzp7hAHcDJ8yqO1pVWuEtII5LzhD2B5eRhcnSrOaZBIPET9FaYDaxb2XiRrO+/KIKIt8MbEcDHoFsZv5H3APzUXAYhrnPyngfMnipLfiPcD7j5Kj2iIgIiICIiDKIiDCwTCyq3b9csomDBO/1KDVtHa7KZt2nnQfrT3+WilinnL1lnEl0cBuHofNRdl4drWNqG73CSTc3vbwXt1SapPBo9f7lZVMrVVpL+C1OetVfEBrS42DQSTrYXOig2ucq/bNWKLpMTAHmuX2v04iW4dv87/k36+S4/H7SfVdmqvc889B3DQKjuKu1R1TzUAAhwsRLtxytOuvFU9PGUXfBXLeAcHCPAZmjzXKOr81jrjvghRXcU3VIluSoB+Eg75vkJaL8lsw+0C10uB3TvtvuL+i5DZG2Dh6nWMaCYjtAkQYmII4L1T25VH+qTyqAP8s4MeCDvKW2WkmONoNyP4TfgNN6mHFNOWbZhYb91o43C4OntuRD6LHDixxafXMPRSae1KWmepT5ES0eU/8AVUdo3IXAggn9WUsNlclhqr3DrGOY9sxmByku1iDBB/lViza2SG1KdRp46/QnyQXVYQJCg1MYc2RjMxjUkNaPHXyCzT2jTeABUE8HWPk662CldEecOKszUc2I+FoMf1E38gtzmi44rXcGy9VQ6DYTBhBsFvRaK9V8gNIEzJiTyibearcBt6k4ubUrNDwcpaWlkEGCAXEh3n4K7zA6QUGkUdCXPJ4lx/6iG+i9HGssASf4QXbz+GY0K2FoIXjDtgZfQdw3IN9CuSZhzeBMX7oMhWeF2q9pl3aERz81TVKjgQGgeMiPRSBp890q7HUYXaFOp8JvwNj+alLhhimbnAn9258myur2LWzUgbmCReZ1ka33qonIiICIiDKIiDCoOlJkNZmDRBJLtAr9cb0gcKmKaw3GZjT5ifdBoftaXClRH3R23DiAGZWniS3XjopeGdLnu4u/XyVb/mNKXhrZqGo54IAhlJkOa2eZAEBS9nO+zBO+T+vJQe8LjA/rLQGPLJP3oAJPdf0WrbNSKL+YjzIWrYv/AIsx1c57j/UQPQBeNvP+zA4n2BUV832nRhxVU8Lpto0pVFWpX0WVV1V0LdRP2b3cIHt9Vox4iPFThSjAl/4qlj3EfRa+IruvWOuUUleqNyFdCSKikCsQBJN73VaSpu0uyKY/cB9SmhLbtJ2Tqy6WTmyyYzRExxhb8LtV7BDHvaOAdLf6dCqBlzC2GWmE9U26il0gd94Un97cp/4QPOVb4ba9JtJtQOfTcXFpZTOaABIcR2RHmuGxD8uXm0Hzla24k7k0r6dhekIMRWpP5VBkPmcrfKVaN2pAl9N4HFpzN87egK+S08S4wPe6l4TFZTmzuYeLMzfUFQe+kVBzMTWH/wAj48XE6DvUXCbWrUT2HuZyBIHi3Q+IVnitptc5zyQXOJJjmZ3qp2jWD4IBXRl1OzenNeQH021Z/ld5i3or7D9I2uDjVLqEOa3tMmM2ctuZ4G8ALhNhCHMdwg+S7miA4QbgjQ8j+axdNOgwWIY9ssqiqOOZp/6xC21KzIgkcCPyXPNqUKerqTPFrV5G1qEwKgcf3Q4+oEKC/dixHZN4tYx8lN2ZtUsBBL3XmJa0eYE+q5R22mN0p1D3BserlintlxnLRiAT2ncOQB905S2O4qdI3nRrR3yfootTbNY/fjuAHylch/mVc/7bR3OJ9/kpWzsW8lwc7MY4AAEagQL805TcrtMDthwAz9ocd/5q6w2Ia8Zm93cVxmFqS39d6vuj1W7m8gfKx9wrKq7REVETH1XNGZt92WOJ13QfFfLdp7QOYio5zqkkkAZd0mbT/ZdNX23iX03mmxxEtqAuyZms+8yN8ODTMSQ4845fG42gXur1yTVOrALNFgWyTGYgG2bes1FPXxlV0GiC0vkQydLWtePou6rHqqBBM5WQTxMRJPeudo7TitQp0abWtqZddWt+N1haYJ43V1txuakWfjLWeZUVJ2c3LSpt3hjZ74E+qgbfxDRkDiBM6nUmArRc/wBI9j1MQ9hY5rcm8z32AHdwRYpP2plSQwkx3hVuIp3Nv15K4x+wBh6VSp1jiTAgDKLuA1knf6KBgNi16kOp0qzwbyGuLTb8UQmqWyOX2uO0ByVxtRmXZeGG91QnwPWH6Kzxf+H2NquzNp6CIz0Z8ftLeK37Y6O4l1ChQFEl1IdoS25ywNDe8lXo7fPHCwW3AM+0b+tyuq3RHGD/AEX2G9p3+Ci4PZ1Wm/7VpbAOtrxwKu+DpTu3q16RMLXUgf8Aab7uUV2CdGhngL28NfyVv0toOdWZlBdFFgsJ3utbvVRQUHCRInxW/wDaGEk3FtI3pg8O4PGZpAvqCN3NQA2ZjcJPJXtLF3tAU/s8xglgIO6JKYfBtjM1zHeI032K1bdon7Ex/oMPq4LTg6rwwkOLYjQ8TCk6WxNw+ImoxtiC4D19VDrY8gkZRYkJs9s12OJuXie8m604+nFWoOD3jycU4OXmpiXO4eC9MDjqvNNil0mNGr2gd6FTWsLGgtJjIHQDB0vBHOVO2WcxeHvLgWEZXG4g5jIJuOyLiyjmvSa1hc+OxAhpOYAuvby8F6wGKoGq3K95c4FgtAuDx33RFszDsAbAFsw3bjP/ALL3Qh2nwzu+9F/6ffXhETC4ljw+GVIYSHNeQ10iMwIGmnpdbKGNvAoGCRcvcYBgTAF7K7T1W1dmVxy7yTB0uZnkb/3TD4huYbtZB1AIgn94d3kFXbQxtZjstOg2rI1hxjyUZuI2gYAw4aP4Y/7OWdr6rk1i6wnmRu5D97nu79LDBCC0BpAFtDw7uKr9lbE2pXs19JnJzmg2jc0OO9W9L/D/AGkfjxlNv8Dqh/8ARqaNLPDPAmQY4wfWNPFT8PtVtDNWMuY1ri7LcwBJjiuK2l0cxeGq5TjHkgAgtzaHk53HipOHq1gCKrxUkESabWu/qaR6hTpUmv8A4kV8xyAZZOWaZmOfaRcpU2yJPYcLmxBnlNtVhY9v+sGKxT3Euc+CbWANojja1vFQaeabOkWsWndMd5uVJrBjdA528kuAsI3Rz0nct9KgNcrZ5l+p7ipMcr0tmmqntd9NzS3ssabWEEc4423q5PSPrsVRaLUwRrbtRee4qgx2DBEiZ3AGbkwABE+qpsr83ZzEiNA6QeFrgq+lnY+zVK4a0uOgE/2Uc4/hSceZe0agEWy8CN6qGGp+zUmEdshoM7oG8+S1YrB1QS5z2GTE5uNhI3KZXLfEdsMZrdWznvquDeqpWBPacXBoGpd2iPRacZtWtmLXVScpiwA0tY6wtWy8Q2gXB8OcSwDLvBFSW3jeB5qJiaVR1apnyhwOZ0GQM1wBGv5Fc8plZxvbc1Kjbe2k8UHnO42gS42LiG281y2ydoBlQVKpcQ0GLBxk2FnECIldBtvZxqNyNcIEPNjIboJB5mbErm8dsd7QAyXzJO6IsPc+S149Yy45d1M927jqHbVD30CXVWsqB57JyuAAlsAGLn3VtRqAuhuMrhsGesIeNQGiHCOemg8uba0g02AWFIAm1spI/NaXbUYwTDr6W53iYBXbx69HLLfs6Krs3OSC7C1JAMlvVOMyf9IC4AntcQop6PNcRNSHHMIsfhMOjl9QqpuNFQdklpIIE2I/Uq5pY5lNtN9V0EFzBrBLjewFtAt2fjOt9vB6PAZWl+YE6RHnJUZ/Rl0EBzTOsi3GN66CpVzRbfyPuF6FSVmbLI5bGdHXuy5sjoAYI4AkgaWbclRKnReplIyAgxoY0M8l2TgLW5rBqdyppwlPo29jmvDDLHB0A6QZvx0WypsNtRz6nazOc5xbIABc6SNN0ldlWqRcAXF/XmqnrPtRA/5QPKOISnSNQ6N0B913i76JgthYZwJNETmcLucdCeJSvSzPyE1AHERFV0fFwA7jCtsMQGNAG7jc7iSYueai7anbHodlvVMIE5RFhvMeK9V8FSaDFNjTBIhrQbXtAUljpNgfBTKmzKuXtMLR8JzljYJEx2iLwmjaJhssCw04cQtxsIHopGF2DiAB2CbbnU/k/gpI2RU3xbdcnu7IN1NKgVHhok6D9blsk8Ftq4SoLGnU78j484Ufrm8fMFNG0vDbWq0MuSIue0JEwQd4OhHkFuq9LsVFurHc36lVOJxIsAW79THBQ6j7GAJgxLgb7t6cm4kbT2xUqvD3vaXNgQ3KJAMxbfcr0+tRlzTUylpIuDxiZI0lV9HBgnNkvM2veZtHNTq9Gk0xUaM0ZSCL2AF989n1Kzz9SIlfo6x7i6xm8gkAiLQBZFcYaGtDb2EeWiJqMuKZTa+oC85Rx1FptEjmplerRmP2ik209oOE+9/FU2HwOKbUZFBwAJc7MyWk3LgQbHhCjVMNi3Zj1FSTe7XCDMnILAC/wwVPXL9dv51uxc42sxrJbUBdLYjNxm1uSr6D4OVpiXDTeZuVHw+z8Q4gOp1RzyO3nU8vlKscP0fqSDLoImC1wjWxJFj9VqbndYsl6WuJx5bZpsQQ7mJ0nUablpo46po0nXNYeqgY/Y9WZGgG51/WFU4ulUYWF2aJkSTE2uOYB9VyuOVvGTtNTHp0TcYc4eYkEGIsY0mCOC3f5gSKgIbFWMxEyIJIy9qwv6LmRWdueVg4qoPveg+izMc51XX1ldS3aRFN1MNEEASAZHaBvff9FE6y/ODv4x9Auew+0a3Wf+Vwa22UGGmdczRZ3C44LYNo1OXiFnLxZ3m0wsu5HW4A4RwcK73ixBDXBu8CZi33QqnalVr6eUgXe1rOQEjL/wAZ/m5qtp7YcIBpsP7wHa1mC65iY8grDZrQ8ua+m52Q5opy6HQZOZttwvvhdfFjlr1c/LcfH/eU6RsBhw3LmcQ0VAJyk9X8JJNxmBDiYBB7K6zbGBZTw1B4irkqZ6kT2mTIDWzI7IJk6kKo2phXFpNKi8NJntAToQQSTMxFha+7fp2h0haxzGtaGOZTFNxcwkHsjVsiA02hdfXKXVcZ5fH5bcsP10gxdNxlrpadCbS06GDpuXluIbe4sqfZlVtSW5w50AjsubqdC0m368d4wDx2Q5pBJMxO7meSW2VjvpZNxjZEnjxXk4lpFjKiDZTjY5SDwtHotg2a8aR4ud8gs+1NV4qYkFsg2kj3/NVtXEweZ/P81YP2W8hsObNz8ZG/cchWirsV5MuLfB7j7sTe11UfCYkktnc4eF1NGJAgbxPuUobIy/eE+Yse4cls/wAqzGXPaJ3ZSbnX7ym+OE1W7ZWMa6q1tN5e4PsDuOrQ0cJ85XDY3Y2NdBfhq5IaBamXTG9xaCS7mbqL0bxJbiB2i0unKf39afd2rd5C+4V8ARDqL6bHjc6SSTa01BFrK4TLDi3a+PHi7r5b0LwWOo4mg8YfECmKrS4Fj2iCQ17odEHKTdWfSPZ+Lp4rEmi2vUDnk0w0uLGhwDnG9jDi5oaLDKeS+g7NwYbDqr6bnGIymIgm1qjp4qo2VROHwxFbMwUus/CZYCXZrAkzJ5rV/puyY9f7HGbAq7Sp16RqU6hZnYKmcADIXAPm4+6XLocbRqtqmYdR7TutD2nq2tGYZwSHaRoLTqRpaUtotqMbUokuY8Eg5byDBBuINojiFox22GMdRoVA4GuHMBsA06AESdSYEE6rW3NDwdFlWO3YieyWGDMQZdb2W7GbPrUG5adRwD3DtgsY9oAd2SXvbFy3Q3twXCYnHCi6o3K2pUY4tDn3b2eyCabgZMDiIUSrtOu9xeKpbcENDsrRwLWTA32CbrpcMfldHtfbuKwtcTWxFgJzVc1ifiyte5syOOneuk2z0jlzgynSqWa69T7zmgupw5pykGRrbeF8s2tiXVXZyGthoHYAAJB1IG838+Slf5g57jIuYEgECfaYHjCnLGnXV9t1Q45WUw3cC2i4jlmc2SsLmf24/hf/AEv+iIbr64H8h+u5YJHBVPR3FsdRZkcXNAtJkgX7JMCY00VqHgrmrGUcfMfSVg0id48wPdeoC2swrzoxx8CqqvxODcRdz2jiAPchUG0ui5qiOuItHwM3xwAnRde6g5ty1zedx6rbQpZtXsH8f1I+aLvjT5eOglVk5KzTPFnDTeoGI6G4saOZ4OcPkvs7tlOiQGOH7jj87LR+ygHttqDug+q1tHxil0fxNMHPTc6+bskGTwPiqypgsUNadQfyr711FE6VI5OafcKTSwLDoKb/AOGoQfIpsm357pUq+YSKsDiHX5K/wRa4TUc6jUEfCC1rwSQ4PDRDSLHNAtIO5fWNqYNjDTc6m5oFQZpDHDtMexvf2nNXKYjovSqVGgYl4e9xe50ZYa3c3KIaSS299CpeWpb9c3VlgzlzHNJMOJN5JIF/isTxUPaFcPDKgpS9pmoS1xa/QAGYaBuiN+pJldpj+jWApv8AtWEtcGlrzWqfG3NnzOfaXAh3PtcFZ7F2Jh3fa9sNa8Ooh7wRDWgNcQ54ntZyORBVx1O0uvj53h8Y5lSpU6kXDewZhgA00mb6HQQuixm18Oym14aXOLg0hrxHwkkgxpu8VeYRlSqMQ9rqbM1d8FzXuJa0NpTZ0QQzw4qx6ii6qQ8UnRTZM02m5c+Pui9j6JeU1pTuq0G4duIcXgFjHlsyRnywPiie0vGzq9Gs3Mx7wJy3nWAeB4hX1fY+Cc3KaLII+60t7vhfH9lpw+w8LTEU2VWjWG1XATAEwZ4DyWeFUb9rYXMWmsZaSDLXagwfuEbkrVsNSDS6o77TtNMk5pIuIGlx5rdV6FYUkkOrCTN3tJ5/cXvE9EaLwwOqViKYIb2mCAY4MncnCcvGKdh6dRtN+fM+wguInnJVditsYdlfqXU3XMZyWwJ371eO6O4dxDqnWVHDQve+3kQFJo7Kwzfho0geORs+cSnA+b16WEFYsZhy4C4cHk3sYgA9yn7d6T4itBfhqrMhMGlUq0XOmNYb2tBqLL6Hkbuj1XktbwHorsfONk9KDQOfq6riRGWviKlRokgzl6v4ra8yt22OnD69J9JtCC8QXDMY0mJaDxXfGm3g30WDT4AeSu4XbhOje1sTQpdTTo1XCS4HQdq8CSFjaODxuKqsqVGtbk+EyJbcGSMxzGw4Luyzl6IHd3om2XAP6Eve5z3VxmdJM05ubk3fqpuC6HBgh1UO/wDppn/9M3pC7M31usZAm6unH4jolSFNwbnLpDhdoiDJDbAAET3WW7Z+wqTC2aLXDLfOA4ip2ZIJns2PDXnbqTTC8mkmxXDCU/8Abb5BFP6pERXf4fUW/szeyLiTYa8e9duyg2Phb5BYRc8u1inxbQHGLLZg6rg4AOIHAEoiqulYLKDtei0NkNE8YEoisKoSY0srXZFVzpzEnvJPuiJUbtotEGwXPBEUgY1x6l4m2V9vBclszEvh5zukugnMbgCw7hJ8yiKXpuNuYk3M96nYOq78R8ysorgZJdNoDoAgZdB3/mfNbNlGTVJuetI8mshEW2VnUPsvBKIp8Ky0oQiLNGolYRFpHl5Svu7kRRXkBZhZRaSvdI3WXPM6lEWfo3Umgi4leKzBwCIsfW/iPKywoi6MVkrCIqy//9k=', pano:'https://pannellum.org/images/alma-correlator-facility.jpg' },
+    { id:'galleryC', name:'Gallery C – War of 1971', cover:'https://www.bangabandhumilitarymuseum.com/frontend/images/collection/navy-1-1.jpg', pano:'https://pannellum.org/images/jfk.jpg' },
+    { id:'galleryD', name:'Gallery D – Victory & Aftermath', cover:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSy85uoQtuTXKoNx54TSNOl8CJwu6PqhakDLQ&s', pano:'https://pannellum.org/images/bma-1.jpg' },
+  ];
+
+  const artifacts = [
+    { id:1, name:'Historic Aircraft', year:1971, type:'Aircraft', gallery:'galleryB',
+      image:'https://www.touristplaces.com.bd/images/pp/6/p138685.jpg',
+      model:'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      desc:'During the 1971 Bangladesh Liberation War, the historic "Kilo Flight" served as the nucleus of the nascent Bangladesh Air Force, consisting of an Alouette III helicopter, a DHC-3 Otter, and a DC-3 Dakota. These Indian-supplied aircraft were modified for combat and launched hit-and-run attacks on Pakistani targets, initiating the BAFs operational journey. After the war, Kilo Flight became the core of the independent Bangladesh Air Force, which later received aircraft from the Soviet Union and China, including MiG-21 fighters and various transport aircraft.' },
+    { id:2, name:'Tank used in war', year:1971, type:'Newspaper', gallery:'galleryC',
+      image:'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/10/8f/31/25/bangladesh-military-museum.jpg?w=1400&h=800&s=1',
+      model:'',
+      desc:'During the Bangladesh War, which was primarily a ground conflict involving Pakistan and India, tanks were used by both sides, with Indian Army T-55s and PT-76s playing a significant role, particularly in the Battle of Garibpur. The term "tank of Bangladesh" usually refers to the modern tanks in the Bangladesh Armys inventory, such as the Chinese-made Type 59 Durjoy, Type 69-IIG, and MBT-2000, and the more recent light tank, the VT-5, as well as the British-made Centurion tank, some of which are in service. ' },
+    { id:3, name:'Field Radio Set', year:1971, type:'Equipment', gallery:'galleryC',
+      image:'https://tds-images.thedailystar.net/sites/default/files/styles/very_big_1/public/re-visiting_the_liberation_war_museum6.jpg',
+      model:'',
+      desc:'Portable radio used by freedom fighters to coordinate missions across sectors.' },
+    { id:4, name:'Diary of a Freedom Fighter', year:1971, type:'Manuscript', gallery:'galleryC',
+      image:'https://upload.wikimedia.org/wikipedia/commons/f/f7/Artifact_in_liberation_war_museum%2C_Agargaon_22.jpg',
+      model:'',
+      desc:'Personal diary chronicling daily struggles and hopes during the Liberation War.' },
+    { id:5, name:'Victory Day Poster', year:1971, type:'Poster', gallery:'galleryD',
+      image:'https://upload.wikimedia.org/wikipedia/commons/3/34/Artifact_in_liberation_war_museum%2C_Agargaon_51.jpg',
+      model:'',
+      desc:'Commemorative poster celebrating the victory and birth of Bangladesh.' },
+    { id:6, name:'Protest Photograph – 1969 Uprising', year:1969, type:'Photograph', gallery:'galleryB',
+      image:'https://upload.wikimedia.org/wikipedia/commons/3/31/Artifact_in_liberation_war_museum%2C_Agargaon_143.jpg',
+      model:'',
+      desc:'Iconic street scene depicting mass protests that shook the regime.' },
+    { id:7, name:'Language Movement Leaflet', year:1952, type:'Leaflet', gallery:'galleryA',
+      image:'https://cdn.bdnews24.com/bdnews24/media/bangla/imgAll/2025March/museum-of-independence-240325-23-1743018014.jpg',
+      model:'',
+      desc:'Leaflet advocating Bangla as a state language—a spark for cultural and political awakening.' },
+    { id:8, name:'Relief Map – War Sectors', year:1971, type:'Map', gallery:'galleryC',
+      image:'https://upload.wikimedia.org/wikipedia/commons/1/12/Artifact_in_liberation_war_museum%2C_Agargaon_114.jpg',
+      model:'',
+      desc:'Map showing operational sectors and key routes used by the Mukti Bahini.' },
+    { id:9, name:'Press ID Badge', year:1971, type:'Badge', gallery:'galleryC',
+      image:'https://upload.wikimedia.org/wikipedia/commons/9/9b/Human_Remains_and_War_Materiel_from_1971_Genocide_-_Liberation_War_Museum_-_Dhaka_-_Bangladesh_%2812826731774%29.jpg',
+      model:'',
+      desc:'Accreditation badge carried by a photojournalist documenting the conflict.' },
+    { id:10, name:'Memorial Sculpture Maquette', year:1996, type:'Sculpture', gallery:'galleryD',
+      image:'https://www.touristplaces.com.bd/images/pp/7/p140192.jpg',
+      model:'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      desc:'Scale model of a commemorative sculpture later installed at the museum grounds.' },
+    { id:11, name:'Smuggled Correspondence', year:1971, type:'Letter', gallery:'galleryC',
+      image:'https://www.touristplaces.com.bd/images/pp/7/p140193.jpg',
+      model:'',
+      desc:'A letter smuggled across borders to coordinate relief and advocacy.' },
+    { id:12, name:'Rifle (Deactivated)', year:1971, type:'Weaponry', gallery:'galleryC',
+      image:'https://upload.wikimedia.org/wikipedia/commons/8/8e/G3P3_7.62_MM_Rifle_1971_Bangladesh_Liberation_War_Arms.jpg',
+      model:'',
+      desc:'A deactivated firearm displayed for educational purposes about the realities of war.' },
+  ];
+
+  const donors = [
+    {name:'Anannya Foundation', tier:'Platinum'},
+    {name:'Bangladesh Heritage Trust', tier:'Gold'},
+    {name:'S. Rahman & Family', tier:'Gold'},
+    {name:'Friends of the Museum – Dhaka', tier:'Silver'},
+    {name:'Global Diaspora Circle', tier:'Silver'},
+    {name:'Student Volunteers Network', tier:'Bronze'},
+  ];
+
+  const timeline = [
+    {year:1952, title:'Language Movement', text:'Protests demand recognition of Bangla as a state language.'},
+    {year:1966, title:'Six-Point Demand', text:'Movement for autonomy intensifies across East Pakistan.'},
+    {year:1969, title:'Mass Uprising', text:'Nationwide protests lead to political upheaval.'},
+    {year:1970, title:'Elections & Aftermath', text:'Winning party denied transfer of power.'},
+    {year:1971, title:'Genocide & Resistance', text:'Operation Searchlight triggers full-scale liberation war.'},
+    {year:1971, title:'Victory – 16 December', text:'Surrender of occupying forces; Bangladesh emerges independent.'},
+  ];
+
+  // ----------------------------
+  // NAVIGATION & INITIALIZATION
+  // ----------------------------
+  window.addEventListener('hashchange', ()=>{
+    const id = location.hash.replace('#','') || 'home';
+    go(id);
+  });
+  $$('#nav button').forEach(b=> b.addEventListener('click', ()=> go(b.dataset.section)) );
+
+  // Populate highlights
+  function renderHome(){
+    const container = $('#homeHighlights');
+    container.innerHTML = '';
+    const picks = [
+      {title:'Walk the 360° Lobby', text:'Start your journey in the virtual lobby with hotspots to galleries.', img:galleries[0].cover, action:"go('tour')"},
+      {title:'Browse the Archive', text:'Filter artifacts by type, year, or gallery. View details & 3D.', img:artifacts[1].image, action:"go('exhibits')"},
+      {title:'Follow the Timeline', text:'Key milestones leading to independence.', img:artifacts[6].image, action:"go('timeline')"},
+      {title:'On-Site Map & Audio', text:'Use routes and audio guide while at the museum.', img:artifacts[8].image, action:"go('map')"},
+    ];
+    picks.forEach(p=>{
+      const el = document.createElement('div');
+      el.className='card';
+      el.innerHTML = `<img src="${p.img}" alt="">`+
+        `<div class="pad"><h3>${p.title}</h3><p class='muted'>${p.text}</p>`+
+        `<button class='btn' onclick="${p.action}"><i class='fa-solid fa-arrow-right'></i> Explore</button></div>`;
+      container.appendChild(el);
+    });
+  }
+
+  // Galleries grid
+  function renderGalleries(){
+    const grid = $('#galleryGrid');
+    grid.innerHTML='';
+    galleries.forEach(g=>{
+      const card = document.createElement('div');
+      card.className='card';
+      card.innerHTML = `<img src='${g.cover}' alt='${g.name}'>`+
+        `<div class='pad'><h3>${g.name}</h3>`+
+        `<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>
+           <button class='btn' onclick="openGallery('${g.id}')"><i class='fa-solid fa-layer-group'></i> View Artifacts</button>
+           <button class='btn ghost' onclick="openGalleryPano('${g.id}')"><i class='fa-solid fa-vr-cardboard'></i> 360° View</button>
+         </div></div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  // Artifact list & filters
+  function populateFilters(){
+    const types = [...new Set(artifacts.map(a=>a.type))];
+    const years = [...new Set(artifacts.map(a=>a.year))].sort((a,b)=>a-b);
+    const gals = galleries.map(g=>({id:g.id,name:g.name}));
+    $('#filterType').innerHTML = `<option value=''>All Types</option>` + types.map(t=>`<option>${t}</option>`).join('');
+    $('#filterYear').innerHTML = `<option value=''>All Years</option>` + years.map(y=>`<option>${y}</option>`).join('');
+    $('#filterGallery').innerHTML = `<option value=''>All Galleries</option>` + gals.map(g=>`<option value='${g.id}'>${g.name}</option>`).join('');
+    // Audio select mirrors artifacts
+    $('#audioSelect').innerHTML = artifacts.map(a=>`<option value='${a.id}'>${a.name} (${a.year})</option>`).join('');
+  }
+
+  function artifactCard(a){
+    return `<div class='card'>
+      <img src='${a.image}' alt='${a.name}'>
+      <div class='pad'>
+        <h3>${a.name}</h3>
+        <div class='muted' style='font-size:12px'>${a.type} • ${a.year} • ${galleryName(a.gallery)}</div>
+        <div style='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap'>
+          <button class='btn' onclick='showArtifact(${a.id})'><i class="fa-solid fa-circle-info"></i> Details</button>
+          <button class='btn ghost' onclick='downloadArtifact(${a.id})'><i class="fa-solid fa-download"></i> Download</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function galleryName(id){ return galleries.find(g=>g.id===id)?.name || id }
+
+  function renderArtifacts(list=artifacts){
+    $('#artifactGrid').innerHTML = list.map(artifactCard).join('');
+    $('#statArtifacts').textContent = artifacts.length;
+  }
+
+  function applyFilters(){
+    const q = $('#globalSearch').value.trim().toLowerCase();
+    const t = $('#filterType').value;
+    const y = $('#filterYear').value;
+    const g = $('#filterGallery').value;
+    let list = artifacts.filter(a=>{
+      let ok = true;
+      if (t) ok &= a.type===t;
+      if (y) ok &= String(a.year)===y;
+      if (g) ok &= a.gallery===g;
+      if (q) ok &= (a.name.toLowerCase().includes(q) || String(a.year).includes(q) || a.type.toLowerCase().includes(q));
+      return ok;
+    });
+    renderArtifacts(list);
+  }
+
+  $('#globalSearch').addEventListener('input', applyFilters);
+  $('#filterType').addEventListener('change', applyFilters);
+  $('#filterYear').addEventListener('change', applyFilters);
+  $('#filterGallery').addEventListener('change', applyFilters);
+  $('#clearFilters').addEventListener('click', ()=>{ $('#filterType').value=''; $('#filterYear').value=''; $('#filterGallery').value=''; $('#globalSearch').value=''; applyFilters(); });
+
+  // Artifact detail panel
+  function showArtifact(id){
+    const a = artifacts.find(x=>x.id===id);
+    const el = $('#artifactDetail');
+    const link = location.origin + location.pathname + `?artifact=${id}#exhibits`;
+    el.innerHTML = `<img src='${a.image}' alt='' style='width:100%;height:200px;object-fit:cover'>
+      <div class='pad'>
+        <div style='display:flex;justify-content:space-between;align-items:center'>
+          <h3 style='margin:0'>${a.name}</h3>
+          <button class='btn' onclick='readAloud(${id})'><i class="fa-solid fa-volume-high"></i> Listen</button>
+        </div>
+        <div class='muted' style='margin:4px 0 8px'>${a.type} • ${a.year} • ${galleryName(a.gallery)}</div>
+        <p>${a.desc}</p>
+        ${a.model ? `<model-viewer style='width:100%;height:260px;background:#0b0f14;border-radius:12px;border:1px solid var(--line)'
+             src='${a.model}' ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate exposure='0.8'></model-viewer>` :
+          `<div class='muted'>No 3D model available for this item.</div>`}
+        <div style='display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap'>
+          <div id='artifactQR'></div>
+          <button class='btn ghost' onclick='copyLink("${link}")'><i class="fa-solid fa-link"></i> Copy Link</button>
+          <button class='btn' onclick='window.print()'><i class="fa-solid fa-print"></i> Print</button>
+        </div>
+      </div>`;
+    // Build QR
+    $('#artifactQR').innerHTML='';
+    const qr = new QRCode('artifactQR', { text: link, width:100, height:100 });
+    // Also focus exhibits section
+    go('exhibits');
+  }
+
+  function downloadArtifact(id){
+    const a = artifacts.find(x=>x.id===id);
+    const blob = new Blob([JSON.stringify(a,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const aTag = document.createElement('a');
+    aTag.href = url; aTag.download = `artifact-${id}.json`; aTag.click(); URL.revokeObjectURL(url);
+  }
+
+  // ----------------------------
+  // TIMELINE
+  // ----------------------------
+  function renderTimeline(){
+    const wrap = $('#timelineWrap');
+    wrap.innerHTML = '';
+    timeline.forEach(ev=>{
+      const row = document.createElement('div');
+      row.className='t-event card';
+      row.innerHTML = `<div class='pad'><div class='muted' style='font-size:12px'>${ev.year}</div><h3 style='margin:6px 0'>${ev.title}</h3><p>${ev.text}</p></div>`;
+      wrap.appendChild(row);
+    });
+  }
+
+  // ----------------------------
+  // 360° TOUR (Pannellum)
+  // ----------------------------
+  let tourViewer;
+  function initPano(){
+    // Home hero pano
+    pannellum.viewer('pano', { type:'equirectangular', panorama:galleries[0].pano, autoLoad:true, showZoomCtrl:false, compass:false, hfov:110 });
+    // Tour pano with scenes and hotspots
+    tourViewer = pannellum.viewer('tourPano', {
+      default: { firstScene:'lobby', sceneFadeDuration:800, autoLoad:true },
+      scenes: {
+        lobby: { title:'Lobby', type:'equirectangular', panorama:galleries[0].pano, hfov:110,
+          hotSpots:[ { pitch:2, yaw:20, type:'scene', text:'Go to Gallery A', sceneId:'galleryA' } ] },
+        galleryA: { title:'Gallery A', type:'equirectangular', panorama:galleries[1].pano, hfov:110,
+          hotSpots:[ { pitch:-4, yaw:-40, type:'scene', text:'To Memorial', sceneId:'memorial' } ] },
+        memorial: { title:'Memorial Courtyard', type:'equirectangular', panorama:galleries[2].pano, hfov:110,
+          hotSpots:[ { pitch:0, yaw:90, type:'scene', text:'Back to Lobby', sceneId:'lobby' } ] },
+      }
+    });
+  }
+  function loadTourScene(id){ tourViewer?.loadScene(id); }
+  function fullscreenPano(){ tourViewer?.toggleFullscreen(); }
+  function openGalleryPano(id){ go('tour'); loadTourScene('galleryA'); }
+
+  // ----------------------------
+  // MAP & ROUTES (Leaflet)
+  // ----------------------------
+  let map, routeLayer;
+  function initMap(){
+    map = L.map('mapView').setView([23.7785, 90.3779], 15); // approx. Liberation War Museum area
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    const poi = [
+      {name:'Museum Entrance', coords:[23.7785, 90.3779]},
+      {name:'Gallery A', coords:[23.7790, 90.3770]},
+      {name:'Gallery B', coords:[23.7788, 90.3782]},
+      {name:'Gallery C', coords:[23.7782, 90.3780]},
+      {name:'Memorial Courtyard', coords:[23.7780, 90.3774]},
+    ];
+    poi.forEach(p=> L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b>`));
+
+    // QR for map page
+    const link = location.origin + location.pathname + '#map';
+    const qrDiv = document.createElement('div'); qrDiv.id='qrForMap';
+    $('#mapQR').appendChild(qrDiv);
+    new QRCode('qrForMap', { text: link, width:100, height:100 });
+  }
+
+  function plotRoute(kind){
+    clearRoute();
+    const short = [ [23.7785,90.3779],[23.7790,90.3770],[23.7780,90.3774] ];
+    const full = [ [23.7785,90.3779],[23.7790,90.3770],[23.7788,90.3782],[23.7782,90.3780],[23.7780,90.3774],[23.7785,90.3779] ];
+    routeLayer = L.polyline(kind==='short'?short:full, { weight:4 }).addTo(map);
+    map.fitBounds(routeLayer.getBounds(), { padding:[20,20] });
+  }
+  function clearRoute(){ if(routeLayer){ map.removeLayer(routeLayer); routeLayer=null; } }
+
+  // ----------------------------
+  // AUDIO GUIDE (Speech Synthesis)
+  // ----------------------------
+  function readAloud(id){
+    const a = artifacts.find(x=>x.id===id);
+    stopSpeak();
+    const u = new SpeechSynthesisUtterance(`${a.name}. ${a.type}, ${a.year}. ${a.desc}`);
+    u.lang = 'en-GB';
+    speechSynthesis.speak(u);
+  }
+  function speakSelected(){ const id = parseInt($('#audioSelect').value,10); readAloud(id); }
+  function stopSpeak(){ if (speechSynthesis.speaking) speechSynthesis.cancel(); }
+
+  // ----------------------------
+  // DONOR WALL
+  // ----------------------------
+  function renderDonors(){
+    const grid = $('#donorGrid'); grid.innerHTML='';
+    donors.forEach(d=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `<div class='pad'><div class='muted' style='font-size:12px'>${d.tier}</div><h3 style='margin:4px 0'>${d.name}</h3></div>`;
+      grid.appendChild(el);
+    });
+  }
+
+  // ----------------------------
+  // USER ACCOUNTS (LocalStorage demo)
+  // ----------------------------
+  const session = {
+    get user(){ return store.get('sessionUser', null); },
+    set user(v){ store.set('sessionUser', v); updateWelcome(); loadProfile(); }
+  };
+
+  function updateWelcome(){ $('#welcomeChip').textContent = session.user? `Welcome, ${session.user.name}` : 'Welcome, Guest'; }
+
+  async function hash(str){
+    const enc = new TextEncoder().encode(str);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+
+  $('#registerForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const users = store.get('users', []);
+    const name = $('#regName').value.trim();
+    const email = $('#regEmail').value.trim().toLowerCase();
+    const pass = await hash($('#regPass').value);
+    if (users.find(u=>u.email===email)) return alert('An account with this email already exists.');
+    users.push({name,email,pass,created:Date.now()});
+    store.set('users', users);
+    alert('Registration successful! You can now log in.');
+    $('#regName').value = $('#regEmail').value = $('#regPass').value = '';
+    updateStats();
+  });
+
+  $('#loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = $('#loginEmail').value.trim().toLowerCase();
+    const pass = await hash($('#loginPass').value);
+    const user = (store.get('users', [])).find(u=>u.email===email && u.pass===pass);
+    if(!user) return alert('Invalid credentials.');
+    session.user = {name:user.name, email:user.email};
+    alert('Logged in successfully.');
+    $('#loginEmail').value = $('#loginPass').value = '';
+  });
+
+  function logout(){ session.user = null; store.set('sessionUser', null); alert('Logged out.'); }
+
+  function loadProfile(){
+    const u = session.user; $('#profName').value = u?.name || ''; $('#profEmail').value = u?.email || '';
+  }
+
+  $('#profileForm').addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const name = $('#profName').value.trim();
+    const email = $('#profEmail').value.trim().toLowerCase();
+    const users = store.get('users', []);
+    const idx = users.findIndex(u=>u.email===email);
+    if(idx>-1){ users[idx].name = name; store.set('users', users); session.user = {name, email}; alert('Profile updated.'); }
+  });
+
+  // ----------------------------
+  // FEEDBACK & SUPPORT
+  // ----------------------------
+  $('#feedbackForm').addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const entry = { name:$('#fbName').value.trim(), email:$('#fbEmail').value.trim().toLowerCase(), rating:parseInt($('#fbRating').value,10), message:$('#fbMessage').value.trim(), ts:Date.now() };
+    const list = store.get('feedback', []); list.push(entry); store.set('feedback', list);
+    alert('Thank you for your feedback!'); e.target.reset(); updateStats();
+  });
+
+  $('#supportForm').addEventListener('submit',(e)=>{ e.preventDefault(); alert('Support request submitted. Our team will reach out via email.'); e.target.reset(); });
+
+  // ----------------------------
+  // ADMIN REPORTS
+  // ----------------------------
+  function updateStats(){
+    $('#statUsers').textContent = (store.get('users', [])).length;
+    $('#statFeedback').textContent = (store.get('feedback', [])).length;
+  }
+
+  function toCSV(rows){
+    const keys = Object.keys(rows[0] || {});
+    const esc = (v)=>`"${String(v).replaceAll('"','""')}"`;
+    return [keys.join(','), ...rows.map(r=>keys.map(k=>esc(r[k]??'')).join(','))].join('\n');
+  }
+
+  function downloadUsers(fmt){
+    const rows = store.get('users', []);
+    const data = fmt==='csv' ? toCSV(rows) : JSON.stringify(rows, null, 2);
+    const type = fmt==='csv' ? 'text/csv' : 'application/json';
+    const blob = new Blob([data], {type}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=`users.${fmt}`; a.click(); URL.revokeObjectURL(url);
+  }
+  function downloadFeedback(fmt){
+    const rows = store.get('feedback', []);
+    const data = fmt==='csv' ? toCSV(rows) : JSON.stringify(rows, null, 2);
+    const type = fmt==='csv' ? 'text/csv' : 'application/json';
+    const blob = new Blob([data], {type}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=`feedback.${fmt}`; a.click(); URL.revokeObjectURL(url);
+  }
+
+  // ----------------------------
+  // GALLERY HELPERS
+  // ----------------------------
+  function openGallery(id){ go('exhibits'); $('#filterGallery').value = id; applyFilters(); }
+
+  // ----------------------------
+  // SHARE LINK HELPERS
+  // ----------------------------
+  async function copyLink(text){
+    try{ await navigator.clipboard.writeText(text); alert('Link copied to clipboard.'); }
+    catch{ prompt('Copy this link:', text); }
+  }
+
+  // ----------------------------
+  // BOOT
+  // ----------------------------
+  function boot(){
+    renderHome(); renderGalleries(); populateFilters(); renderArtifacts(); renderTimeline(); renderDonors(); updateStats();
+    initPano(); initMap(); updateWelcome();
+
+    // Deep-link artifact
+    const url = new URL(location.href); const id = parseInt(url.searchParams.get('artifact'),10);
+    if(id) { showArtifact(id); }
+
+    // Open initial hash section if present
+    const initial = location.hash.replace('#',''); if(initial) go(initial);
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+  
+</script>
+</body>
+</html>
